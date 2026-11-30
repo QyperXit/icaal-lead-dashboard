@@ -21,6 +21,15 @@ Laravel 13 + React starter kit (Inertia, TypeScript, Tailwind, shadcn/ui), SQLit
 - The route sweep test covers all portal routes automatically; don't exclude new routes from it.
 - Before each commit: `composer test` (Pint check, PHPStan, Pest) and `npm run check && npm run types:check`.
 
+## Evidence
+
+- Never report work as done without evidence the reviewer can see.
+- PR titles use conventional commits in plain language, e.g. `feat(installer): installers only see their own leads`.
+- UI changes: before/after screenshots. Multi-step or motion changes: a short video. API changes: curl output with status codes. Always include the test summary.
+- Show the attacker's view too (wrong portal, another business's record).
+- Upload evidence to the PR with `gh pr create/edit --attach`. Never commit PR-only screenshots or assets.
+- The brief is the source of truth. If something is unclear, ask, or record an assumption in `docs/decisions.md`; don't invent requirements.
+
 ## Process
 
 - One branch and PR per slice, merged with a merge commit. PR body: goal, how, tests run, limits, evidence.
