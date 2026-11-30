@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\Portal;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -17,6 +20,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property Portal $portal
+ * @property Role $role
+ * @property int|null $installer_id
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -44,6 +50,26 @@ class User extends Authenticatable implements PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'portal' => Portal::class,
+            'role' => Role::class,
         ];
+    }
+
+    /**
+     * @return BelongsTo<Installer, $this>
+     */
+    public function installer(): BelongsTo
+    {
+        return $this->belongsTo(Installer::class);
+    }
+
+    public function isManager(): bool
+    {
+        return $this->portal === Portal::Management;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === Role::Admin;
     }
 }
