@@ -31,3 +31,15 @@ Where the AI (or generated scaffold code) got it wrong, how it was caught, and t
 - **What:** the AI broke `User`'s `#[Fillable]` on purpose and saw the test fail, but the PR only said so in a sentence. That breaks our own evidence rule.
 - **Caught by:** the reviewer (me), reading PR #2.
 - **Fix:** redid the check, capturing the red and green runs (the diff, the failing assertion, the revert and the pass), and attached both to PR #2. `AGENTS.md` now requires red and green output on the PR for every check like this.
+
+## M6. A test that checked the wrong middleware name (S2)
+
+- **What:** the route sweep built the expected middleware from the route name prefix, so `manage.*` routes expected `portal:manage`. The real middleware is `portal:management`, so the test failed on a correct app.
+- **Caught by:** reading the failure before touching the app. The app was right and the test was wrong.
+- **Fix:** an explicit map from prefix to middleware in the test.
+
+## M7. "Before" screenshots that showed the new code (S2)
+
+- **What:** to capture "before" screenshots, the AI ran the `main` branch from a git worktree with a symlinked `vendor` folder. Composer's autoloader resolves the symlink, so the "before" server ran the new branch's code. The first "before" capture was an error page caused by the new code. A quieter mismatch could have produced false before/after evidence.
+- **Caught by:** looking at the screenshot. The error page named the real project path, not the worktree.
+- **Fix:** gave the worktree its own copy of `vendor` and regenerated its autoloader, then retook the screenshot. Also, a `git diff` meant to show the one-line break for the red run showed the whole uncommitted slice, so the red/green proof now diffs against a saved copy of the file.
