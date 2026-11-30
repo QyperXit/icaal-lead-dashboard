@@ -19,3 +19,15 @@ Where the AI (or generated scaffold code) got it wrong, how it was caught, and t
 - **What:** the starter kit ships `/register` and a "Delete account" button. Both break the brief: admins create users, and users must not be able to remove their own account.
 - **Caught by:** reading the routes and Fortify features against the brief. This was a known lesson from the practice build.
 - **Fix:** removed both (D2), and tests prove the routes return 404 or 405.
+
+## M4. Reset the database the running dev server uses (S1)
+
+- **What:** the AI ran `php artisan migrate:fresh --seed` to check the seeders, on the same SQLite file the 8001 dev server was serving. That wiped the temporary `demo@example.com` user from S0's browser check. The same mistake happened in the practice build.
+- **Caught by:** checking the users table output, which listed only seeded accounts.
+- **Fix:** no harm this time (PR #1 was already merged, and the seeded logins replace the demo user). From now on, check for a running server before resetting data, and say so in the slice summary.
+
+## M5. Claimed a "the test can fail" check without evidence (S1)
+
+- **What:** the AI broke `User`'s `#[Fillable]` on purpose and saw the test fail, but the PR only said so in a sentence. That breaks our own evidence rule.
+- **Caught by:** the reviewer (me), reading PR #2.
+- **Fix:** redid the check, capturing the red and green runs (the diff, the failing assertion, the revert and the pass), and attached both to PR #2. `AGENTS.md` now requires red and green output on the PR for every check like this.
