@@ -68,3 +68,21 @@ Each entry gives the decision, the options considered, the choice made and why.
 - **Options:** (a) 403 for the wrong portal, 404 for records the user may not see; (b) 404 everywhere.
 - **Choice:** (a).
 - **Why:** everyone knows the portals exist, so a 403 there hides nothing and is clear. Hiding whether a lead or user exists does matter, so those return 404.
+
+## D12. Schema details (applies D3, D6, D7)
+
+```
+installers 1──* users   (users.installer_id, null for managers)
+installers 1──* leads   (leads.installer_id, null while unallocated)
+customers  1──* leads   (leads.customer_id, required)
+```
+
+- **Enums** (`Portal`, `Role`, `LeadStatus`) are stored as strings: readable in SQL, and safe to reorder.
+- **Not mass-assignable:** `users.portal`, `users.role`, `users.installer_id`, `leads.status`, `leads.installer_id`, `leads.customer_id`. Trusted code sets them explicitly.
+- **Foreign keys restrict deletes.** Installers are soft-deleted (D6), so a hard delete of an installer, or of a customer who still has leads, is a bug, and the database refuses it instead of silently orphaning rows.
+- `Lead::installer()` includes soft-deleted installers, so won and lost leads still show who handled them.
+- **Defaults on the users columns** (`portal = installer`, `role = staff`) exist only so the additive migration works on a table that already has rows. They are the least-privilege values (an installer staff user with no business sees nothing). Code always sets both explicitly.
+- `received_at` is separate from `created_at`, because a manager may enter yesterday's phone enquiry today.
+- `source` is a short text label ("Website form", "Phone call"). Intake leads take it from the API key's source name (D9).
+- **Indexes:** `leads.status`, and `(installer_id, status)` for the installer's own-leads list.
+- Customer emails are stored in lower case, so repeat enquiries match (D7).
