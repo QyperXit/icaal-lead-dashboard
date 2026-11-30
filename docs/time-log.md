@@ -1,0 +1,6 @@
+# Time log
+
+| Date       | Slice                                                           | Start | End   | Minutes |
+| ---------- | --------------------------------------------------------------- | ----- | ----- | ------- |
+| Mon 30 Nov | Plan: read brief and practice lessons, draft plan and decisions | 11:09 | 11:16 | 7       |
+| Mon 30 Nov | S0 Setup                                                        | 11:16 | 11:27 | 11      |
