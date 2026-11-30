@@ -23,7 +23,7 @@ it('has no email verification routes', function () {
 });
 
 it('lets an unverified user use the app, because verification is off', function () {
-    $this->actingAs(User::factory()->unverified()->create())
-        ->get(route('dashboard'))
+    $this->actingAs(User::factory()->manager()->unverified()->create())
+        ->get(route('manage.home'))
         ->assertOk();
 });
