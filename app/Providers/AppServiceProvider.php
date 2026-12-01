@@ -5,10 +5,13 @@ namespace App\Providers;
 use App\Enums\Portal;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -30,6 +33,16 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureUserBindings();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * The intake API allows 30 requests a minute per IP. It runs before the key check,
+     * so guessing keys is limited too.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('intake', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
     }
 
     /**

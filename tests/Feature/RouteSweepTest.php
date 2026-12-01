@@ -101,6 +101,7 @@ it('requires login on every route except an explicit public list', function () {
         'well-known.passkeys',
         'storage.local',
         'storage.local.upload',
+        'api.leads.store',
     ];
 
     $unguarded = collect(Route::getRoutes()->getRoutes())

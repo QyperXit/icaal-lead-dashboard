@@ -6,6 +6,7 @@ use App\Enums\LeadStatus;
 use App\Models\Customer;
 use App\Models\Installer;
 use App\Models\Lead;
+use App\Models\LeadSource;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -54,6 +55,8 @@ class DatabaseSeeder extends Seeder
         foreach ([LeadStatus::Allocated, LeadStatus::Allocated, LeadStatus::Contacted, LeadStatus::Quoted, LeadStatus::Won] as $status) {
             Lead::factory()->allocatedTo($northern, $status)->create();
         }
+
+        LeadSource::register('demo-website', 'demo-intake-key-local-only');
 
         $repeatCustomer = Customer::factory()->create(['name' => 'Jo Repeat', 'email' => 'jo.repeat@example.com']);
         Lead::factory()->for($repeatCustomer)->create(['product' => 'Conservatory']);
