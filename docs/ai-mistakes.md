@@ -49,3 +49,9 @@ Where the AI (or generated scaffold code) got it wrong, how it was caught, and t
 - **What:** the sweep filled every route ID with `1`. The installer user the test logs in as belongs to installer 1, so that record always existed. If the record lookup ran before the portal check, the lookup still succeeded and the portal check still gave 403. So the sweep could not prove the order of the checks, even though D13 said it would.
 - **Caught by:** the red/green rule. Removing the ordering line should have turned the sweep red, but it stayed green.
 - **Fix:** the sweep now uses an ID that doesn't exist (`999999`). Without the ordering it now fails with four 404s, and with it passes. The weak run, the red run and the green run are all on the S3 PR.
+
+## M9. Sample addresses with hidden line breaks (S1, caught in S4)
+
+- **What:** the factories used Faker's `streetAddress()`. In the en_GB locale it sometimes returns two lines ("Studio 85" and "Cox Ridge" on separate lines). Five seeded customers had a line break in their address. The lead page showed "Studio 85 Cox Ridge", but the edit form's text input dropped the break and showed "Studio 85Cox Ridge".
+- **Caught by:** reading the S4 screenshots side by side.
+- **Fix:** the factories join the lines with a comma, and a test checks that generated addresses are single-line. After reseeding, no customer address contains a line break.
