@@ -186,3 +186,15 @@ customers  1──* leads   (leads.customer_id, required)
 - **Second layer:** the controller refuses a request with no authenticated source, in case the route ever loses its key check. The S7 red/green proof shows this layer kept the answer at 401 and saved nothing.
 - **Demo key:** the seed data creates `demo-website` with the key `demo-intake-key-local-only`, so the README and Postman examples work straight away. It is for local use only, like the seeded passwords.
 - **For production:** HTTPS only, a screen to rotate and revoke keys, limits per key, and a CAPTCHA if a public browser form posts directly.
+
+## D19. Allocation email (extra E-1, choice 8a)
+
+- **Why this extra:** installers learn about new work without having to check the portal. It is a small change in one place (`AllocateLead`), so it fits the time left better than auto-allocation.
+- **When:** a lead is allocated or reallocated to an installer. The new installer is emailed. The old one isn't, and nothing is sent on unallocation or when a won or lost lead is refused.
+- **To whom (assumption, open to change):** the installer business's email (`installers.email`), not every installer user. One inbox per business matches the profile data the brief asks for.
+    - **Alternative:** email each installer admin. That suits businesses where people want their own copy.
+- **Content:** the product, the customer's name and postcode, and a "View the lead" link into the installer portal. Contact details stay behind the login, which keeps personal data out of inboxes.
+- **Queued (`ShouldQueue`) and `afterCommit()`:** the manager doesn't wait on the mail server, a failed send can be retried, and no email goes out if the save rolls back. The cost is that a queue worker must run. `composer run dev` already starts one (`queue:listen`), and `QUEUE_CONNECTION=database` keeps jobs in SQLite.
+- **Links in queued email use `APP_URL`,** because a queued job has no web request to take the host from. `.env.example` sets it to `http://localhost:8001`.
+- **Same installer is refused:** allocating a lead to the installer it already has now answers "This lead is already allocated to Bright Windows Ltd." Before, it would have reset the lead to Allocated and sent a duplicate email.
+- **Mail locally:** `MAIL_MAILER=log`, so emails appear in `storage/logs/laravel.log`.
