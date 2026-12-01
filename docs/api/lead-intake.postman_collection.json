@@ -1,0 +1,60 @@
+{
+    "info": {
+        "name": "ICAAL lead intake",
+        "description": "Send test enquiries to the lead intake API. See docs/api/lead-intake.md.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "baseUrl", "value": "http://localhost:8001" },
+        { "key": "apiKey", "value": "demo-intake-key-local-only" }
+    ],
+    "item": [
+        {
+            "name": "Submit a valid lead (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "X-Api-Key", "value": "{{apiKey}}" },
+                    { "key": "Content-Type", "value": "application/json" },
+                    { "key": "Accept", "value": "application/json" }
+                ],
+                "url": "{{baseUrl}}/api/leads",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"customer\": {\n    \"name\": \"Jo Bloggs\",\n    \"email\": \"jo.bloggs@example.com\",\n    \"phone\": \"07700 900123\",\n    \"address\": \"5 Elm Road, Bath\",\n    \"postcode\": \"BA1 1AA\"\n  },\n  \"product\": \"Windows\",\n  \"notes\": \"Six windows, would like a quote.\"\n}"
+                }
+            }
+        },
+        {
+            "name": "Submit an invalid lead (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "X-Api-Key", "value": "{{apiKey}}" },
+                    { "key": "Content-Type", "value": "application/json" },
+                    { "key": "Accept", "value": "application/json" }
+                ],
+                "url": "{{baseUrl}}/api/leads",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"customer\": {\n    \"name\": \"\",\n    \"email\": \"not-an-email\",\n    \"phone\": \"call me\",\n    \"address\": \"\",\n    \"postcode\": \"NOPE\"\n  },\n  \"product\": \"\"\n}"
+                }
+            }
+        },
+        {
+            "name": "Submit without a key (401)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Content-Type", "value": "application/json" },
+                    { "key": "Accept", "value": "application/json" }
+                ],
+                "url": "{{baseUrl}}/api/leads",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"customer\": {\n    \"name\": \"Jo Bloggs\",\n    \"email\": \"jo.bloggs@example.com\",\n    \"phone\": \"07700 900123\",\n    \"address\": \"5 Elm Road, Bath\",\n    \"postcode\": \"BA1 1AA\"\n  },\n  \"product\": \"Windows\"\n}"
+                }
+            }
+        }
+    ]
+}
