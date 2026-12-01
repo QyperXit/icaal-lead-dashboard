@@ -126,3 +126,23 @@ customers  1──* leads   (leads.customer_id, required)
 - **Manager status edits** are limited so status and allocation can't disagree. An unallocated lead can only be New. An allocated lead can be any status except New, because Unallocate does that.
 - **Filters** (status, installer, unallocated) are validated and kept in the address bar, so a filtered list can be bookmarked and pagination keeps the filter. Unknown values give an error instead of a silently empty list.
 - **Queries:** the list eager loads only the customer and installer columns it shows. Pages are built without lazy loading, and a deleted installer still shows on its won or lost leads as "Name (deleted)".
+
+## D16. The installer portal (applies D4, D5, D11)
+
+- **Scoped lookups:** every installer lead query starts from `Lead::visibleTo($user)`. Managers see every lead. Installer users see only leads whose `installer_id` is their business. `findOrFail` on that query turns another business's lead, an unallocated lead and a missing lead into the same 404, so a guessed ID confirms nothing.
+    - **Alternative:** route model binding plus a policy. It answers 403 for another business's lead, which confirms the lead exists.
+    - An installer user without a business sees nothing. They never fall through to `installer_id is null`, which would match the unallocated leads.
+- **Second layer:** `LeadPolicy::view` and `updateStatus` check the business again after the scoped lookup. The S5 red/green proof shows why both layers help: without the scope, the policy still blocked changes, but the list leaked other businesses' leads and single pages answered 403 instead of 404.
+- **Status changes:** one endpoint, `PATCH /installer/leads/{id}/status`. It reads only `status`, which must be in `LeadStatus::installerTransitions()`. The installer can't reach `installer_id` or any other field.
+
+| From                | Installer may set           |
+| ------------------- | --------------------------- |
+| Allocated           | Contacted, Rejected         |
+| Contacted           | Quoted, Won, Lost, Rejected |
+| Quoted              | Won, Lost                   |
+| Won, Lost, Rejected | nothing                     |
+
+- Rejecting keeps the lead on the installer (D5). A manager sees it as Rejected and can reallocate it.
+- Admin and staff installer users can both update status. The brief gives that to "installer users" without a role split.
+- **No create, delete or reallocate routes** exist in the installer portal, so those actions are missing rather than hidden. The manager routes refuse installer users with 403 (route sweep).
+- **UI:** the lead page shows only the next allowed statuses as buttons ("Mark as contacted", "Reject lead"). The server checks again anyway. The customer's email and phone are clickable links.

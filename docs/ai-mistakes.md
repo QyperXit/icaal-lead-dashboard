@@ -55,3 +55,9 @@ Where the AI (or generated scaffold code) got it wrong, how it was caught, and t
 - **What:** the factories used Faker's `streetAddress()`. In the en_GB locale it sometimes returns two lines ("Studio 85" and "Cox Ridge" on separate lines). Five seeded customers had a line break in their address. The lead page showed "Studio 85 Cox Ridge", but the edit form's text input dropped the break and showed "Studio 85Cox Ridge".
 - **Caught by:** reading the S4 screenshots side by side.
 - **Fix:** the factories join the lines with a comma, and a test checks that generated addresses are single-line. After reseeding, no customer address contains a line break.
+
+## M10. Read the lead ID from the wrong place (S5)
+
+- **What:** the first version of `LeadStatusRequest` looked the lead up with `$this->integer('lead')`. That reads the request body, not the `{lead}` in the URL. Every status change would have looked up ID 0 and answered 404, even for the user's own leads. It was a safe failure, but a broken feature.
+- **Caught by:** reading the file back before running anything, as `AGENTS.md` asks.
+- **Fix:** read `$this->route('lead')`. The test "moves a lead forward through the installer statuses" proves the user's own leads can be updated.
