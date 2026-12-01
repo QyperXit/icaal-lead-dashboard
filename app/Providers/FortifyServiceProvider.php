@@ -3,12 +3,16 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Enums\Portal;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -39,6 +43,28 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::authenticateUsing($this->authenticate(...));
+    }
+
+    /**
+     * The usual email and password check, plus: users of a deleted installer business can't log in (D6).
+     * That message only appears after a correct password, so it doesn't reveal which emails exist.
+     */
+    private function authenticate(Request $request): ?User
+    {
+        $user = User::where('email', $request->string(Fortify::username())->lower()->value())->first();
+
+        if ($user === null || ! Hash::check($request->string('password')->value(), $user->password)) {
+            return null;
+        }
+
+        if ($user->portal === Portal::Installer && ! $user->installer()->exists()) {
+            throw ValidationException::withMessages([
+                Fortify::username() => 'Your installer business no longer has access to this system.',
+            ]);
+        }
+
+        return $user;
     }
 
     /**

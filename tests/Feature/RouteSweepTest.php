@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Route;
  * Every route named manage.* or installer.* is checked automatically, so a route added later
  * is covered without editing this file.
  *
+ * Route parameters are filled with an ID that doesn't exist. The wrong portal must still get a 403,
+ * which proves the portal check runs before the record lookup (a lookup first would give a 404).
+ *
  * @return list<array{method: string, uri: string, name: string}>
  */
 function portalRoutes(string $portal): array
@@ -16,7 +19,7 @@ function portalRoutes(string $portal): array
         ->filter(fn (RoutingRoute $route) => str_starts_with((string) $route->getName(), $portal.'.'))
         ->map(fn (RoutingRoute $route) => [
             'method' => collect($route->methods())->reject(fn ($method) => $method === 'HEAD')->first(),
-            'uri' => '/'.preg_replace('/\{[^}]+\}/', '1', $route->uri()),
+            'uri' => '/'.preg_replace('/\{[^}]+\}/', '999999', $route->uri()),
             'name' => (string) $route->getName(),
         ])
         ->values()
