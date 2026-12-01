@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticateLeadSource;
 use App\Http\Middleware\EnsurePortal;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
@@ -31,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        $middleware->alias(['portal' => EnsurePortal::class]);
+        $middleware->alias(['portal' => EnsurePortal::class, 'intake.key' => AuthenticateLeadSource::class]);
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsurePortal::class);
 
         $middleware->web(append: [
