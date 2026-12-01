@@ -4,12 +4,12 @@ Only active working time is counted: building, reviewing, checking in the browse
 
 ## Sessions
 
-| Session | Date       | Start | End   | Duration | What was done                                                                                                 |
-| ------- | ---------- | ----- | ----- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| 1       | Mon 30 Nov | 11:09 | 12:36 | 1h 27m   | Plan and decisions, S0 setup, S1 data model, S2 portals, including reviews, browser checks and evidence fixes |
-| 2       | Tue 1 Dec  | 10:15 |       |          | S3 installers                                                                                                 |
+| Session | Date       | Start | End                 | Duration      | What was done                                                                                                                                                                                                                                                                           |
+| ------- | ---------- | ----- | ------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | Mon 30 Nov | 11:09 | 12:36               | 1h 27m        | Plan and decisions, S0 setup, S1 data model, S2 portals, including reviews, browser checks and evidence fixes                                                                                                                                                                           |
+| 2       | Tue 1 Dec  | 10:15 | open (12:11 so far) | 1h 11m so far | S3 installers, S4 leads, S5 installer portal, S6 user management, S7 intake API, S8 allocation email, S9 README and fresh-clone check, including reviews and browser checks. Excludes an estimated 45-minute meal break (exact times not recorded): 10:15 to 12:11 is 1h 56m, minus 45m |
 
-**Total so far:** 1h 27m.
+**Total so far:** 2h 38m (1h 27m + 1h 11m). Session 2 is still open.
 
 ## Slice detail
 
