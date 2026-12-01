@@ -115,7 +115,7 @@ All the core requirements in the brief are done. Left out on purpose:
 
 ## Time spent
 
-About 2 hours 40 minutes of active work over two sessions, counting building, my reviews, browser checks and evidence fixes. Breaks aren't counted, including an estimated 45-minute meal break in session 2. Session by session, with the time per slice, is in [docs/time-log.md](docs/time-log.md).
+About 2 hours 40 minutes of active work over two sessions, counting building, my reviews, browser checks and evidence fixes. Breaks aren't counted, including an estimated 45-minute meal break in session 2. Before this, I built a throwaway practice version to learn Laravel, which I hadn't used before. That time isn't counted here. Session by session, with the time per slice, is in [docs/time-log.md](docs/time-log.md).
 
 ## How I worked
 
@@ -138,6 +138,6 @@ I used an AI coding agent to write code, tests and docs. I treated everything it
 - **Tests for every feature, written from the attacker's side as well.** There are about 200 tests: wrong portal, another business's records, staff instead of admin, and forged fields. A **route sweep** test finds every portal page by itself and checks that the wrong portal, logged-out visitors and staff are refused. Pages added later are covered without editing it.
 - **Proof that the tests can fail.** For key rules, the AI broke the code on purpose, showed the test failing, put it back and showed it passing. Both outputs are attached to the PRs. This caught a route sweep that could never have failed (AI mistake M8).
 - **Evidence on every PR.** Before and after screenshots, videos of multi-step flows, curl output for the API, the attacker's view, and the full test output.
-- **My own check before every merge.** I read each PR's evidence, then clicked through the steps in the browser myself before saying "merge".
+- **My own check before every merge.** I read each PR's evidence, then clicked through the steps in the browser myself before saying "merge". The data-model slice had no screens, so for that one I checked the logins and the sample data instead.
 - **A log of the AI's mistakes.** `docs/ai-mistakes.md` records 11 of them, from a crashing "Add user" page to before-screenshots that secretly ran the new code. Each entry says how it was caught and fixed. Most were caught by tests, static analysis or reading the result, not by trusting that "the command succeeded".
 - **A fresh clone check.** Before submitting, the repo was cloned into an empty folder and set up by following this README word for word. The proof is attached to the final PR.
