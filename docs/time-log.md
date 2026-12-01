@@ -21,4 +21,4 @@ Build time per slice, inside the sessions above. The gaps between slices in sess
 | 1       | S0 Setup                                                        | 11:16 | 11:27 | 11      |
 | 1       | S1 Data model and seeders                                       | 11:41 | 11:47 | 6       |
 | 1       | S2 Portals, login redirect, route sweep                         | 12:26 | 12:36 | 10      |
-| 2       | S3 Installers                                                   | 10:15 |       |         |
+| 2       | S3 Installers                                                   | 10:15 | 10:24 | 9       |

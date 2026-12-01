@@ -43,3 +43,9 @@ Where the AI (or generated scaffold code) got it wrong, how it was caught, and t
 - **What:** to capture "before" screenshots, the AI ran the `main` branch from a git worktree with a symlinked `vendor` folder. Composer's autoloader resolves the symlink, so the "before" server ran the new branch's code. The first "before" capture was an error page caused by the new code. A quieter mismatch could have produced false before/after evidence.
 - **Caught by:** looking at the screenshot. The error page named the real project path, not the worktree.
 - **Fix:** gave the worktree its own copy of `vendor` and regenerated its autoloader, then retook the screenshot. Also, a `git diff` meant to show the one-line break for the red run showed the whole uncommitted slice, so the red/green proof now diffs against a saved copy of the file.
+
+## M8. A route sweep that could not catch what it claimed to (S2, caught in S3)
+
+- **What:** the sweep filled every route ID with `1`. The installer user the test logs in as belongs to installer 1, so that record always existed. If the record lookup ran before the portal check, the lookup still succeeded and the portal check still gave 403. So the sweep could not prove the order of the checks, even though D13 said it would.
+- **Caught by:** the red/green rule. Removing the ordering line should have turned the sweep red, but it stayed green.
+- **Fix:** the sweep now uses an ID that doesn't exist (`999999`). Without the ordering it now fails with four 404s, and with it passes. The weak run, the red run and the green run are all on the S3 PR.

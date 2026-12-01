@@ -97,3 +97,16 @@ customers  1──* leads   (leads.customer_id, required)
 - **Navigation:** the server builds the sidebar links from the user's portal and role (`App\Support\Navigation`) and shares them with every page. Hiding a link is for usability only; the routes stay guarded on the server.
 - **Shared pages:** personal settings (`/settings/*`: profile, password, appearance) stay outside both portals, behind `auth`. Every user needs them, and they only ever touch the logged-in user's own record.
 - **Removed starter code:** the unused header layout and the footer links to the Laravel repository and docs. They don't belong in a client's app.
+
+## D14. Installer management (applies D6, D8)
+
+- **Who:** all managers, admin and staff. `InstallerPolicy` allows any manager, and the `portal:management` middleware already blocks everyone else. The policy is a second layer: it stays attached to the model if a route ever moves outside the group.
+- **Check order:** `InstallerRequest::authorize()` asks the policy, so an installer user posting to the create or edit form gets a 403 before any validation message.
+- **Postcodes:** stored in one format, upper case with one space (`so14  3jx` becomes `SO14 3JX`), then checked against a UK pattern. One format makes postcodes comparable later.
+- **Emails:** installer emails are stored in lower case. They don't need to be unique, because two branches can share one inbox.
+- **Deleting an installer** (`DeleteInstaller`, one transaction): open leads (allocated, contacted, quoted, rejected) go back to New and unallocated. Won and lost leads keep the link. The installer is soft-deleted. The manager sees how many leads came back: "4 open leads went back to New."
+- **Users of a deleted installer:**
+    - They can't log in: Fortify's `authenticateUsing` checks the business after a correct password and says "Your installer business no longer has access to this system." A wrong password gets the normal error, so the message never reveals which emails exist.
+    - A user already logged in is refused by `EnsurePortal` (D13).
+- **"Active leads"** in the list means allocated, contacted or quoted: the leads the installer is working on now.
+- **Profile:** shows the installer's users read-only. Adding, editing and removing installer users comes with user management (S6).
