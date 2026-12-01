@@ -87,6 +87,8 @@ Run `composer test`. It runs the code style check (Pint), static analysis (PHPSt
 
 For key rules, the PRs show red/green proof: the rule removed on purpose, the test failing, then the rule restored and the test passing.
 
+Every access rule in the brief, with the code that enforces it and the test that proves it, is listed in [docs/access-matrix.md](docs/access-matrix.md).
+
 ## Key decisions and assumptions
 
 The full list, with the options considered for each, is in [docs/decisions.md](docs/decisions.md). The main ones:
@@ -117,7 +119,7 @@ The full list, with the options considered for each, is in [docs/decisions.md](d
 
 ## Unfinished
 
-All the core requirements in the brief are done. Left out on purpose:
+All the core requirements in the brief are done. Left out or not yet handled:
 
 - Auto-allocation and reporting (optional extras, see above).
 - A "last admin" guard. An admin can still remove every other admin. The self-protection rules mean at least one admin always remains.
