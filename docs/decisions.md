@@ -114,7 +114,7 @@ customers  1──* leads   (leads.customer_id, required)
 ## D15. Leads and customers in the management portal (applies D4, D5, D7)
 
 - **Customers are edited through their leads.** The brief requires a customer record for every lead, but no separate customer screens. The lead form holds the customer's details. Editing them changes the customer for all of their leads, and the form says so when there is more than one. A lead page lists the customer's other leads.
-    - **Assumption:** no separate customer list or customer deletion. Customers are contact history and stay when a lead is deleted.
+    - **Decision (confirmed after review of PR #5):** no separate customer screens or customer deletion. Customers are edited through their leads. They are contact history, so they stay when a lead is deleted. A customers page with enquiry history is listed as a next step in the README.
 - **New leads:** always New and unallocated. `status` and `installer_id` are not form fields on create, and forged values are ignored.
 - **Repeat customers** (D7): `FindOrCreateCustomer` matches on lower-cased email and never overwrites. The manager sees: "Lead added for existing customer Jo Repeat. Their stored details were kept." The intake API will use the same action.
 - **Allocation has its own endpoint** (`PUT` and `DELETE /manage/leads/{lead}/allocation`, `AllocateLead`). It is the only code that changes a lead's installer:
