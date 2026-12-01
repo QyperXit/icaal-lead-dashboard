@@ -19,7 +19,7 @@ class CustomerFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'phone' => fake()->phoneNumber(),
-            'address' => fake()->streetAddress().', '.fake()->city(),
+            'address' => str_replace("\n", ', ', fake()->streetAddress()).', '.fake()->city(),
             'postcode' => fake()->postcode(),
         ];
     }
