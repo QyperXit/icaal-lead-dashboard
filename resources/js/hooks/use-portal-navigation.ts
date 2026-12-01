@@ -1,11 +1,12 @@
 import { usePage } from '@inertiajs/react';
-import { Building2, House } from 'lucide-react';
+import { Building2, House, Inbox } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { NavItem, PortalNavIcon } from '@/types';
 
 const icons: Record<PortalNavIcon, LucideIcon> = {
     home: House,
     installers: Building2,
+    leads: Inbox,
 };
 
 export function usePortalNavigation(): { label: string; items: NavItem[] } {

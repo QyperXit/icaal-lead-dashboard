@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Pencil, Trash2 } from 'lucide-react';
 import InstallerController from '@/actions/App/Http/Controllers/Manage/InstallerController';
+import LeadController from '@/actions/App/Http/Controllers/Manage/LeadController';
 import Heading from '@/components/heading';
 import { LeadStatusBadge } from '@/components/lead-status-badge';
 import { Button } from '@/components/ui/button';
@@ -130,7 +131,14 @@ export default function InstallerShow({
                                                 {lead.received_at}
                                             </TableCell>
                                             <TableCell className="font-medium">
-                                                {lead.customer}
+                                                <Link
+                                                    href={LeadController.show(
+                                                        lead.id,
+                                                    )}
+                                                    className="hover:underline"
+                                                >
+                                                    {lead.customer}
+                                                </Link>
                                             </TableCell>
                                             <TableCell>
                                                 {lead.postcode}

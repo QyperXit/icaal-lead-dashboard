@@ -20,7 +20,7 @@ class InstallerFactory extends Factory
             'contact_name' => fake()->name(),
             'email' => fake()->unique()->companyEmail(),
             'phone' => fake()->phoneNumber(),
-            'address' => fake()->streetAddress().', '.fake()->city(),
+            'address' => str_replace("\n", ', ', fake()->streetAddress()).', '.fake()->city(),
             'postcode' => fake()->postcode(),
         ];
     }

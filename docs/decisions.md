@@ -110,3 +110,19 @@ customers  1──* leads   (leads.customer_id, required)
     - A user already logged in is refused by `EnsurePortal` (D13).
 - **"Active leads"** in the list means allocated, contacted or quoted: the leads the installer is working on now.
 - **Profile:** shows the installer's users read-only. Adding, editing and removing installer users comes with user management (S6).
+
+## D15. Leads and customers in the management portal (applies D4, D5, D7)
+
+- **Customers are edited through their leads.** The brief requires a customer record for every lead, but no separate customer screens. The lead form holds the customer's details. Editing them changes the customer for all of their leads, and the form says so when there is more than one. A lead page lists the customer's other leads.
+    - **Assumption:** no separate customer list or customer deletion. Customers are contact history and stay when a lead is deleted.
+- **New leads:** always New and unallocated. `status` and `installer_id` are not form fields on create, and forged values are ignored.
+- **Repeat customers** (D7): `FindOrCreateCustomer` matches on lower-cased email and never overwrites. The manager sees: "Lead added for existing customer Jo Repeat. Their stored details were kept." The intake API will use the same action.
+- **Allocation has its own endpoint** (`PUT` and `DELETE /manage/leads/{lead}/allocation`, `AllocateLead`). It is the only code that changes a lead's installer:
+    - allocating or reallocating sets the status to Allocated, so a new installer starts from the beginning;
+    - unallocating sets it back to New;
+    - won and lost leads can't be moved;
+    - only active installers can be chosen.
+    - S8's allocation email will be sent from this one place.
+- **Manager status edits** are limited so status and allocation can't disagree. An unallocated lead can only be New. An allocated lead can be any status except New, because Unallocate does that.
+- **Filters** (status, installer, unallocated) are validated and kept in the address bar, so a filtered list can be bookmarked and pagination keeps the filter. Unknown values give an error instead of a silently empty list.
+- **Queries:** the list eager loads only the customer and installer columns it shows. Pages are built without lazy loading, and a deleted installer still shows on its won or lost leads as "Name (deleted)".

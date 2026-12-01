@@ -101,3 +101,12 @@ it('refuses to hard-delete an installer that still has users or leads', function
 
     $installer->forceDelete();
 })->throws(QueryException::class);
+
+it('generates single-line addresses, so they fit a text input', function () {
+    $addresses = [
+        ...Customer::factory()->count(30)->make()->pluck('address'),
+        ...Installer::factory()->count(30)->make()->pluck('address'),
+    ];
+
+    expect(collect($addresses)->filter(fn (string $address) => str_contains($address, "\n")))->toBeEmpty();
+});
