@@ -122,6 +122,7 @@ All the core requirements in the brief are done. Left out on purpose:
 - Auto-allocation and reporting (optional extras, see above).
 - A "last admin" guard. An admin can still remove every other admin. The self-protection rules mean at least one admin always remains.
 - Production hardening for the intake API: HTTPS only, plus a CAPTCHA if a public browser form ever posts directly.
+- Duplicate submissions: if a website sends the same enquiry twice (for example a double-clicked Submit), two leads are created. Next step: treat the same customer and product within a few minutes as one enquiry, or accept a unique submission ID from the website so repeats are ignored.
 
 ## Time spent
 
