@@ -167,3 +167,22 @@ customers  1──* leads   (leads.customer_id, required)
 - **Passwords:** the admin sets the first password, and it is hashed. The user can change it in settings, or use "Forgot password".
     - **With more time:** create the account without a password and email a "set your password" link, so admins never know anyone's password.
 - **Three plain controllers** (`ManagerController`, `InstallerUserController`, `Installer\TeamController`) share one Form Request, one `SaveUser` action, one small trait for page data, and two React pages. The practice build used an abstract base controller. Three plain ones are easier to follow, and the duplication is a few lines each.
+
+## D18. The lead intake API (applies D7, D9)
+
+- **Endpoint:** `POST /api/leads`, with the JSON body `{ customer: { name, email, phone, address, postcode }, product, notes? }`. The full reference is `docs/api/lead-intake.md`, with a Postman collection next to it.
+- **Answers:**
+    - 201 with `{ data: { id, status, received_at } }`. It doesn't echo customer details back.
+    - 422 with a message per field. It answers in JSON even when the caller forgets the `Accept` header.
+    - 401 for a missing or wrong key.
+    - 429 above 30 requests a minute per IP.
+- **Protection (D9):**
+    - Each website or form is a `lead_sources` row with its own key (`lk_` plus 40 random characters), created with `php artisan intake:create-source <name>`. The key is printed once. Only its SHA-256 hash is stored, and `last_used_at` records when the key was last used.
+    - SHA-256 rather than bcrypt: the key is long and random, so it can't be guessed, and a fast hash lets the app look it up directly.
+    - The rate limit runs before the key check, so guessing keys is limited too.
+    - The route sweep's "public list" test forced the endpoint to be listed explicitly as public: it is protected by the key, not a login.
+- **Trust boundary:** the server sets the status (New), the installer (none), the source (from the key's name) and the received date (server time). Fields with those names in the body are ignored.
+- **One transaction:** the customer (found or created, never overwritten, D7) and the lead are saved together, so a failure can't leave a customer without their lead.
+- **Second layer:** the controller refuses a request with no authenticated source, in case the route ever loses its key check. The S7 red/green proof shows this layer kept the answer at 401 and saved nothing.
+- **Demo key:** the seed data creates `demo-website` with the key `demo-intake-key-local-only`, so the README and Postman examples work straight away. It is for local use only, like the seeded passwords.
+- **For production:** HTTPS only, a screen to rotate and revoke keys, limits per key, and a CAPTCHA if a public browser form posts directly.
