@@ -1,10 +1,11 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import InstallerController from '@/actions/App/Http/Controllers/Manage/InstallerController';
 import LeadController from '@/actions/App/Http/Controllers/Manage/LeadController';
 import Heading from '@/components/heading';
 import { LeadStatusBadge } from '@/components/lead-status-badge';
 import { Button } from '@/components/ui/button';
+import { UserTable } from '@/components/user-table';
 import {
     Dialog,
     DialogClose,
@@ -22,9 +23,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import type { InstallerDetails, LeadStatus } from '@/types';
-
-type InstallerUser = { id: number; name: string; email: string; role: string };
+import type { InstallerDetails, LeadStatus, UserRow } from '@/types';
 
 type InstallerLead = {
     id: number;
@@ -39,10 +38,14 @@ export default function InstallerShow({
     installer,
     users,
     leads,
+    canManageUsers,
+    addUserUrl,
 }: {
     installer: InstallerDetails;
-    users: InstallerUser[];
+    users: UserRow[];
     leads: InstallerLead[];
+    canManageUsers: boolean;
+    addUserUrl: string;
 }) {
     return (
         <>
@@ -71,36 +74,24 @@ export default function InstallerShow({
                 </dl>
 
                 <section className="flex flex-col gap-3">
-                    <h2 className="text-lg font-semibold">
-                        Users ({users.length})
-                    </h2>
+                    <div className="flex items-center justify-between gap-4">
+                        <h2 className="text-lg font-semibold">
+                            Users ({users.length})
+                        </h2>
+                        {canManageUsers && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={addUserUrl}>
+                                    <Plus /> Add user
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                     {users.length === 0 ? (
                         <p className="text-muted-foreground">
                             This installer has no users yet.
                         </p>
                     ) : (
-                        <div className="rounded-xl border">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Name</TableHead>
-                                        <TableHead>Email</TableHead>
-                                        <TableHead>Role</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {users.map((user) => (
-                                        <TableRow key={user.id}>
-                                            <TableCell className="font-medium">
-                                                {user.name}
-                                            </TableCell>
-                                            <TableCell>{user.email}</TableCell>
-                                            <TableCell>{user.role}</TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
+                        <UserTable users={users} manageable={canManageUsers} />
                     )}
                 </section>
 

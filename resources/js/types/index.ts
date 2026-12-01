@@ -3,3 +3,4 @@ export type * from './lead';
 export type * from './models';
 export type * from './navigation';
 export type * from './ui';
+export type * from './users';
