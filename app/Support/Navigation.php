@@ -31,6 +31,7 @@ class Navigation
     {
         return [
             ['title' => 'Home', 'href' => route('manage.home', absolute: false), 'icon' => 'home'],
+            ['title' => 'Leads', 'href' => route('manage.leads.index', absolute: false), 'icon' => 'leads'],
             ['title' => 'Installers', 'href' => route('manage.installers.index', absolute: false), 'icon' => 'installers'],
         ];
     }

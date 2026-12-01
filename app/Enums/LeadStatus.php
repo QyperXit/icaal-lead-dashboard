@@ -24,4 +24,33 @@ enum LeadStatus: string
             self::Rejected => 'Rejected',
         };
     }
+
+    /**
+     * Won and lost are final: the lead can't be moved to another installer any more.
+     */
+    public function isClosed(): bool
+    {
+        return in_array($this, [self::Won, self::Lost], true);
+    }
+
+    /**
+     * Statuses a manager may pick on the edit form. Allocation decides between new and allocated,
+     * so an unallocated lead stays new, and an allocated lead can't go back to new without unallocating.
+     *
+     * @return list<self>
+     */
+    public static function managerOptions(bool $allocated): array
+    {
+        return $allocated
+            ? array_values(array_filter(self::cases(), fn (self $status) => $status !== self::New))
+            : [self::New];
+    }
+
+    /**
+     * @return array{value: string, label: string}
+     */
+    public function toArray(): array
+    {
+        return ['value' => $this->value, 'label' => $this->label()];
+    }
 }
