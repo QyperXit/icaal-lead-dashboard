@@ -20,30 +20,32 @@ class Navigation
         }
 
         return $user->isManager()
-            ? self::management()
-            : self::installer();
+            ? self::management($user->isAdmin())
+            : self::installer($user->isAdmin());
     }
 
     /**
      * @return list<array{title: string, href: string, icon: string}>
      */
-    private static function management(): array
+    private static function management(bool $admin): array
     {
         return [
             ['title' => 'Home', 'href' => route('manage.home', absolute: false), 'icon' => 'home'],
             ['title' => 'Leads', 'href' => route('manage.leads.index', absolute: false), 'icon' => 'leads'],
             ['title' => 'Installers', 'href' => route('manage.installers.index', absolute: false), 'icon' => 'installers'],
+            ...$admin ? [['title' => 'Managers', 'href' => route('manage.users.index', absolute: false), 'icon' => 'users']] : [],
         ];
     }
 
     /**
      * @return list<array{title: string, href: string, icon: string}>
      */
-    private static function installer(): array
+    private static function installer(bool $admin): array
     {
         return [
             ['title' => 'Home', 'href' => route('installer.home', absolute: false), 'icon' => 'home'],
             ['title' => 'Leads', 'href' => route('installer.leads.index', absolute: false), 'icon' => 'leads'],
+            ...$admin ? [['title' => 'Team', 'href' => route('installer.users.index', absolute: false), 'icon' => 'users']] : [],
         ];
     }
 }

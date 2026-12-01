@@ -66,6 +66,21 @@ it('sends guests to the login page from every portal route', function () {
     expect(routesNotAnswering(302, [...portalRoutes('manage'), ...portalRoutes('installer')]))->toBe([]);
 });
 
+it('refuses every user management route to staff in their own portal', function (string $portal) {
+    $staff = $portal === 'manage'
+        ? User::factory()->manager()->staff()->create()
+        : User::factory()->forInstaller()->staff()->create();
+    $this->actingAs($staff);
+
+    $userRoutes = array_values(array_filter(
+        portalRoutes($portal),
+        fn (array $route) => str_contains($route['name'], '.users.'),
+    ));
+
+    expect($userRoutes)->not->toBeEmpty()
+        ->and(routesNotAnswering(403, $userRoutes))->toBe([]);
+})->with(['manage', 'installer']);
+
 it('puts the portal middleware on every portal route', function () {
     $requiredMiddleware = ['manage' => 'portal:management', 'installer' => 'portal:installer'];
 
