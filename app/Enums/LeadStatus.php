@@ -47,6 +47,22 @@ enum LeadStatus: string
     }
 
     /**
+     * Where an installer may move a lead next. Installers only move forward, and only managers
+     * set new or allocated (D4). Won, lost and rejected are final for the installer.
+     *
+     * @return list<self>
+     */
+    public function installerTransitions(): array
+    {
+        return match ($this) {
+            self::Allocated => [self::Contacted, self::Rejected],
+            self::Contacted => [self::Quoted, self::Won, self::Lost, self::Rejected],
+            self::Quoted => [self::Won, self::Lost],
+            self::New, self::Won, self::Lost, self::Rejected => [],
+        };
+    }
+
+    /**
      * @return array{value: string, label: string}
      */
     public function toArray(): array

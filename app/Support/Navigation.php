@@ -43,6 +43,7 @@ class Navigation
     {
         return [
             ['title' => 'Home', 'href' => route('installer.home', absolute: false), 'icon' => 'home'],
+            ['title' => 'Leads', 'href' => route('installer.leads.index', absolute: false), 'icon' => 'leads'],
         ];
     }
 }
