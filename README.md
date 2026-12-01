@@ -17,7 +17,7 @@ composer run dev
 
 Then open http://localhost:8001.
 
-- `composer setup` installs the PHP and JavaScript packages, creates `.env` from `.env.example`, generates the app key, creates the SQLite database with the sample data, and builds the front end.
+- `composer setup` installs the PHP and JavaScript packages, creates `.env` from `.env.example`, generates the app key, creates the SQLite database with the sample data, and builds the front end. Run it once, on a fresh clone.
 - `composer run dev` starts the web server on port 8001, the queue worker that sends emails, the log viewer and Vite.
 - Port 8001 is used because 8000 is often taken. If you change it, change both `SERVER_PORT` and `APP_URL` in `.env`, because links in queued emails are built from `APP_URL`.
 - To reset the sample data at any time: `php artisan migrate:fresh --seed`.
