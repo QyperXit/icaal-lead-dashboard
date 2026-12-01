@@ -27,3 +27,4 @@ Build time per slice, inside the sessions above. The gaps between slices in sess
 | 2       | S6 User management                                              | 10:57 | 11:18 | 21      |
 | 2       | S7 Lead intake API                                              | 11:27 | 11:30 | 3       |
 | 2       | S8 Allocation email                                             | 11:43 | 11:45 | 2       |
+| 2       | S9 README and fresh-clone check                                 | 11:54 |       |         |

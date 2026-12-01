@@ -191,7 +191,7 @@ customers  1──* leads   (leads.customer_id, required)
 
 - **Why this extra:** installers learn about new work without having to check the portal. It is a small change in one place (`AllocateLead`), so it fits the time left better than auto-allocation.
 - **When:** a lead is allocated or reallocated to an installer. The new installer is emailed. The old one isn't, and nothing is sent on unallocation or when a won or lost lead is refused.
-- **To whom (assumption, open to change):** the installer business's email (`installers.email`), not every installer user. One inbox per business matches the profile data the brief asks for.
+- **To whom (confirmed after review of PR #9):** the installer business's email (`installers.email`), not every installer user. One inbox per business matches the profile data the brief asks for. Letting each business choose who receives these emails is listed as a next step in the README.
     - **Alternative:** email each installer admin. That suits businesses where people want their own copy.
 - **Content:** the product, the customer's name and postcode, and a "View the lead" link into the installer portal. Contact details stay behind the login, which keeps personal data out of inboxes.
 - **Queued (`ShouldQueue`) and `afterCommit()`:** the manager doesn't wait on the mail server, a failed send can be retried, and no email goes out if the save rolls back. The cost is that a queue worker must run. `composer run dev` already starts one (`queue:listen`), and `QUEUE_CONNECTION=database` keeps jobs in SQLite.
