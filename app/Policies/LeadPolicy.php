@@ -6,8 +6,8 @@ use App\Models\Lead;
 use App\Models\User;
 
 /**
- * Managers, admin and staff, manage every lead. Installer users get their own,
- * narrower rules in the installer portal (S5).
+ * Managers, admin and staff, manage every lead. Installer users, admin and staff, may only see
+ * their own business's leads and move them forward through the installer statuses.
  */
 class LeadPolicy
 {
@@ -18,7 +18,14 @@ class LeadPolicy
 
     public function view(User $user, Lead $lead): bool
     {
-        return $user->isManager();
+        return $user->isManager() || $this->belongsToUsersBusiness($user, $lead);
+    }
+
+    public function updateStatus(User $user, Lead $lead): bool
+    {
+        return ! $user->isManager()
+            && $this->belongsToUsersBusiness($user, $lead)
+            && $lead->status->installerTransitions() !== [];
     }
 
     public function create(User $user): bool
@@ -39,5 +46,10 @@ class LeadPolicy
     public function allocate(User $user, Lead $lead): bool
     {
         return $user->isManager();
+    }
+
+    private function belongsToUsersBusiness(User $user, Lead $lead): bool
+    {
+        return $user->installer_id !== null && $lead->installer_id === $user->installer_id;
     }
 }

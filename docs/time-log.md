@@ -23,3 +23,4 @@ Build time per slice, inside the sessions above. The gaps between slices in sess
 | 1       | S2 Portals, login redirect, route sweep                         | 12:26 | 12:36 | 10      |
 | 2       | S3 Installers                                                   | 10:15 | 10:24 | 9       |
 | 2       | S4 Leads, customers and allocation                              | 10:29 | 10:38 | 9       |
+| 2       | S5 Installer portal                                             | 10:45 | 10:50 | 5       |
