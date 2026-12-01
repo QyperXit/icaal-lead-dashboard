@@ -24,3 +24,4 @@ Build time per slice, inside the sessions above. The gaps between slices in sess
 | 2       | S3 Installers                                                   | 10:15 | 10:24 | 9       |
 | 2       | S4 Leads, customers and allocation                              | 10:29 | 10:38 | 9       |
 | 2       | S5 Installer portal                                             | 10:45 | 10:50 | 5       |
+| 2       | S6 User management                                              | 10:57 | 11:18 | 21      |

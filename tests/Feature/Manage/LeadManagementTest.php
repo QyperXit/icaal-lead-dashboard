@@ -197,3 +197,12 @@ it('refuses installer users before validating', function () {
         ->post('/manage/leads', [])
         ->assertForbidden();
 });
+
+it('opens the add and edit lead pages', function () {
+    $lead = Lead::factory()->create();
+
+    $this->get('/manage/leads/create')->assertOk()->assertInertia(fn (Assert $page) => $page->component('manage/leads/form')->where('lead', null));
+    $this->get("/manage/leads/{$lead->id}/edit")->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('lead.id', $lead->id)
+        ->where('statusOptions', [['value' => 'new', 'label' => 'New']]));
+});

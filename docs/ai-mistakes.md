@@ -61,3 +61,9 @@ Where the AI (or generated scaffold code) got it wrong, how it was caught, and t
 - **What:** the first version of `LeadStatusRequest` looked the lead up with `$this->integer('lead')`. That reads the request body, not the `{lead}` in the URL. Every status change would have looked up ID 0 and answered 404, even for the user's own leads. It was a safe failure, but a broken feature.
 - **Caught by:** reading the file back before running anything, as `AGENTS.md` asks.
 - **Fix:** read `$this->route('lead')`. The test "moves a lead forward through the installer statuses" proves the user's own leads can be updated.
+
+## M11. Every "Add user" page crashed, and the tests didn't open it (S6)
+
+- **What:** the shared user form built its page data with `$user?->only([...]) + ['role' => $user->role->value]`. For a new user `$user` is null, so all three "Add user" pages threw an error. PHPStan didn't flag it. The tests only sent the form; none opened the page.
+- **Caught by:** the browser check. The add page showed Laravel's error screen.
+- **Fix:** build the array only when there is a user. A new test opens every add and edit user page in both portals; it failed on the bug and passes on the fix (both outputs on the PR). The same kind of test now covers the add and edit installer and lead pages, which had only been checked by hand.

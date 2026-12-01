@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Manage;
 
 use App\Actions\DeleteInstaller;
 use App\Enums\LeadStatus;
+use App\Http\Controllers\Concerns\RendersUserPages;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Manage\InstallerRequest;
 use App\Models\Installer;
@@ -11,12 +12,15 @@ use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class InstallerController extends Controller
 {
+    use RendersUserPages;
+
     public function index(): Response
     {
         Gate::authorize('viewAny', Installer::class);
@@ -60,7 +64,7 @@ class InstallerController extends Controller
         return to_route('manage.installers.show', $installer);
     }
 
-    public function show(Installer $installer): Response
+    public function show(Request $request, Installer $installer): Response
     {
         Gate::authorize('view', $installer);
 
@@ -71,12 +75,14 @@ class InstallerController extends Controller
 
         return Inertia::render('manage/installers/show', [
             'installer' => $this->details($installer),
-            'users' => $installer->users->map(fn (User $user) => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role->label(),
-            ]),
+            'users' => $installer->users->map(fn (User $user) => $this->userRow(
+                $request,
+                $user,
+                route('manage.installers.users.edit', [$installer, $user]),
+                route('manage.installers.users.destroy', [$installer, $user]),
+            )),
+            'canManageUsers' => $request->user()?->can('create', User::class) ?? false,
+            'addUserUrl' => route('manage.installers.users.create', $installer),
             'leads' => $installer->leads->map(fn (Lead $lead) => [
                 'id' => $lead->id,
                 'customer' => $lead->customer->name,

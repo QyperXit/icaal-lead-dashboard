@@ -146,3 +146,24 @@ customers  1──* leads   (leads.customer_id, required)
 - Admin and staff installer users can both update status. The brief gives that to "installer users" without a role split.
 - **No create, delete or reallocate routes** exist in the installer portal, so those actions are missing rather than hidden. The manager routes refuse installer users with 403 (route sweep).
 - **UI:** the lead page shows only the next allowed statuses as buttons ("Mark as contacted", "Reject lead"). The server checks again anyway. The customer's email and phone are clickable links.
+
+## D17. User management (applies D3, D8)
+
+- **Who manages whom:**
+    - Admin managers manage managers (`/manage/users`) and any installer's users (from the installer profile, `/manage/installers/{id}/users`).
+    - Installer admins manage their own business's team (`/installer/users`).
+    - Staff in either portal manage nobody, and that includes staff managers and installer users (D8).
+- **Admin check before any lookup:** user pages sit behind `portal:management,admin` or `portal:installer,admin`. `EnsurePortal` now takes an optional role and runs before route binding, so staff get 403 on every user page, whatever ID they type. The S6 red/green proof shows that without it, the pages with an ID answered 404 to staff, because the lookup ran first.
+- **Other teams' accounts are 404**, through route binding:
+    - `{manager}` only finds management users;
+    - `{member}` only finds users of the logged-in installer admin's own business;
+    - `{installer}/users/{user}` is a scoped binding, so the user must belong to that installer.
+- **The server sets the sensitive fields:** `SaveUser` takes `portal` and `installer_id` from the page the admin is on, never from the form. The role comes from the form, because the brief lets admins set it.
+- **Self-protection:**
+    - You can't remove your own account. `UserPolicy::delete` returns 403: "You can't remove your own account."
+    - You can't change your own role. A rule in `UserRequest` returns "You can't change your own role." An admin's only possible change is a downgrade, so "no change" covers it.
+    - The UI hides Remove and locks the role on your own row, but the server enforces both.
+    - The profile settings form only accepts name and email, so it can't change role, portal or business either.
+- **Passwords:** the admin sets the first password, and it is hashed. The user can change it in settings, or use "Forgot password".
+    - **With more time:** create the account without a password and email a "set your password" link, so admins never know anyone's password.
+- **Three plain controllers** (`ManagerController`, `InstallerUserController`, `Installer\TeamController`) share one Form Request, one `SaveUser` action, one small trait for page data, and two React pages. The practice build used an abstract base controller. Three plain ones are easier to follow, and the duplication is a few lines each.

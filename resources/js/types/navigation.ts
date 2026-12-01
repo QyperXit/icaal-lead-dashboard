@@ -6,7 +6,7 @@ export type BreadcrumbItem = {
     href: NonNullable<InertiaLinkProps['href']>;
 };
 
-export type PortalNavIcon = 'home' | 'leads' | 'installers';
+export type PortalNavIcon = 'home' | 'leads' | 'installers' | 'users';
 
 export type PortalNavItem = {
     title: string;

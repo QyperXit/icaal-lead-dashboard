@@ -174,3 +174,11 @@ it('loads the profile without lazy loading', function () {
         ->get("/manage/installers/{$installer->id}")
         ->assertOk();
 });
+
+it('opens the add and edit installer pages', function () {
+    $installer = Installer::factory()->create();
+    $this->actingAs(User::factory()->manager()->create());
+
+    $this->get('/manage/installers/create')->assertOk()->assertInertia(fn (Assert $page) => $page->component('manage/installers/form')->where('installer', null));
+    $this->get("/manage/installers/{$installer->id}/edit")->assertOk()->assertInertia(fn (Assert $page) => $page->where('installer.id', $installer->id));
+});
