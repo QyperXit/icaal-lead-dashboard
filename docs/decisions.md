@@ -86,3 +86,14 @@ customers  1──* leads   (leads.customer_id, required)
 - `source` is a short text label ("Website form", "Phone call"). Intake leads take it from the API key's source name (D9).
 - **Indexes:** `leads.status`, and `(installer_id, status)` for the installer's own-leads list.
 - Customer emails are stored in lower case, so repeat enquiries match (D7).
+
+## D13. Two portals in one app (applies D11)
+
+- **Routes:** `/manage/*` and `/installer/*` are two route groups (`routes/manage.php`, `routes/installer.php`). Each sits behind `auth` and the `portal:<name>` middleware (`EnsurePortal`). The wrong portal gets a 403.
+- **Deleted businesses:** `EnsurePortal` also refuses an installer user whose business is soft-deleted or missing (D6).
+- **Check order:** `EnsurePortal` runs straight after authentication and before route model binding. A user in the wrong portal then gets a 403 before any record is looked up, and never a 404 that reveals whether a record exists. The practice build needed this fix once user routes existed.
+- **Login redirect:** Fortify still sends every login to `/dashboard`. `PortalHomeController` forwards each user to their own portal, so login, password reset and the logo link all share one rule.
+    - **Alternative:** a custom Fortify `LoginResponse`. It only covers login, not the other entry points.
+- **Navigation:** the server builds the sidebar links from the user's portal and role (`App\Support\Navigation`) and shares them with every page. Hiding a link is for usability only; the routes stay guarded on the server.
+- **Shared pages:** personal settings (`/settings/*`: profile, password, appearance) stay outside both portals, behind `auth`. Every user needs them, and they only ever touch the logged-in user's own record.
+- **Removed starter code:** the unused header layout and the footer links to the Laravel repository and docs. They don't belong in a client's app.

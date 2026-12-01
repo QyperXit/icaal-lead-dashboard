@@ -2,6 +2,9 @@ export type User = {
     id: number;
     name: string;
     email: string;
+    portal: 'management' | 'installer';
+    role: 'admin' | 'staff';
+    installer_id: number | null;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -12,6 +15,7 @@ export type User = {
 
 export type Auth = {
     user: User;
+    businessName: string | null;
 };
 
 export type Passkey = {

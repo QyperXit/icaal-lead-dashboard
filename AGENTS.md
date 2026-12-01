@@ -10,7 +10,7 @@ Laravel 13 + React starter kit (Inertia, TypeScript, Tailwind, shadcn/ui), SQLit
 
 ## Access control
 
-- Every route except login, password reset and the intake API sits behind `auth` + the portal middleware (`portal:management` or `portal:installer`).
+- Every portal route sits behind `auth` + the portal middleware (`portal:management` or `portal:installer`). Exceptions: login, password reset, the intake API, and personal settings (`/settings/*`, behind `auth`, own record only).
 - Every Form Request's `authorize()` calls the policy, so a 403 comes before validation.
 - Lookups the user may not see are scoped and return 404 (e.g. `Lead::visibleTo($user)->findOrFail($id)`), not 403.
 - Never take `role`, `portal`, `installer_id` or lead `status` from user input without an explicit rule. They are not mass-assignable; trusted code sets them.
