@@ -115,7 +115,7 @@ All the core requirements in the brief are done. Left out on purpose:
 
 ## Time spent
 
-About 2 hours 40 minutes of active work over two sessions, counting building, my reviews, browser checks and evidence fixes. Breaks aren't counted, including an estimated 45-minute meal break in session 2. Before this, I built a throwaway practice version to learn Laravel, which I hadn't used before. That time isn't counted here. Session by session, with the time per slice, is in [docs/time-log.md](docs/time-log.md).
+About 2 hours 44 minutes of active work over two sessions, counting building, my reviews, browser checks and evidence fixes. Breaks aren't counted, including an estimated 45-minute meal break in session 2. Before this, I built a throwaway practice version to learn Laravel, which I hadn't used before. That time isn't counted here. Session by session, with the time per slice, is in [docs/time-log.md](docs/time-log.md).
 
 ## How I worked
 
