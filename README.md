@@ -23,8 +23,6 @@ Then open http://localhost:8001.
 - To reset the sample data at any time: `php artisan migrate:fresh --seed`.
 - Emails aren't sent anywhere. They are written to `storage/logs/laravel.log`.
 
-To run the checks: `composer test` runs the code style check (Pint), static analysis (PHPStan) and all the tests (Pest). `npm run check` and `npm run types:check` check the front end.
-
 ## Logins
 
 Every sample account has the password `password`.
@@ -76,6 +74,18 @@ The answer is `201 Created` with the new lead's ID. Log in as a manager and open
 - **Your own key:** `php artisan intake:create-source my-website` prints a new key once.
 
 To see the allocation email, allocate a lead to an installer as a manager, then look at the end of `storage/logs/laravel.log`.
+
+## Tests
+
+Run `composer test`. It runs the code style check (Pint), static analysis (PHPStan) and about 200 Pest tests. `npm run check` and `npm run types:check` check the front end.
+
+- **Features:** every requirement in the brief has tests, from login and allocation to the intake API and the email.
+- **The attacker's side:** tests try the wrong portal, another business's records, staff instead of admin, and requests with no key or a wrong key.
+- **Forged fields:** tests send values such as `role=admin`, `status=won` or another `installer_id`, and check that they're ignored.
+- **The route sweep:** one test finds every page by itself and tries it as the wrong user and as a logged-out visitor, so new pages are covered automatically.
+- **Pages open:** every list, add and edit page is opened, not just submitted.
+
+For key rules, the PRs show red/green proof: the rule removed on purpose, the test failing, then the rule restored and the test passing.
 
 ## Key decisions and assumptions
 
